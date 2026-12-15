@@ -160,6 +160,11 @@ module.exports = (themeConfig, ctx) => {
       {
         serviceWorker: true,
         updatePopup: true,
+        generateSWConfig: {
+          globPatterns: [
+            '**/*.{js,css,html,png,jpg,jpeg,gif,webp,avif,svg,woff,woff2,eot,ttf,otf}',
+          ],
+        },
       },
     ])
   }
@@ -175,6 +180,12 @@ module.exports = (themeConfig, ctx) => {
       fonts: path.resolve(__dirname, 'fonts'),
     },
     /**
+     * Handle modern image formats (VuePress only matches png, jpg and gif).
+     */
+    chainWebpack(config) {
+      config.module.rule('images').test(/\.(png|jpe?g|gif|webp|avif)(\?.*)?$/)
+    },
+    /**
      * Lazy load content images.
      */
     extendMarkdown(md) {
@@ -188,6 +199,8 @@ module.exports = (themeConfig, ctx) => {
      * Serve feeds and sitemap in dev, generated on demand (they're only built on `generated`).
      */
     beforeDevServer(app) {
+      // express.static's mime table predates AVIF
+      require('express').static.mime.define({ 'image/avif': ['avif'] })
       const routes = []
       if (isFeedEnabled) {
         routes.push([

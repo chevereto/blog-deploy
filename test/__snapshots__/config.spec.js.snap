@@ -25,6 +25,7 @@ Object {
     "fonts": "/Users/rodolfo/git/rodber/mediumish/fonts",
   },
   "beforeDevServer": [Function],
+  "chainWebpack": [Function],
   "define": Object {
     "THEME_BLOG_PAGINATION_COMPONENT": "Pagination",
   },
